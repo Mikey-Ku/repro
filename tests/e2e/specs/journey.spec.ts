@@ -211,8 +211,12 @@ test.describe.serial('Repro end to end', () => {
     await page.goto(`${env.webUrl}/projects/demo/sessions/${sessionId}`);
     await page.getByRole('tab', { name: /runs/i }).click();
     const runsPanel = page.getByRole('tabpanel');
-    await expect(runsPanel.getByText(/failed/i).first()).toBeVisible();
-    await expect(runsPanel.getByText(/broken/i).first()).toBeVisible();
+    // The target picker is a <select> whose options ("Bundled demo (broken)") are hidden to
+    // Playwright, so check the picker by value and the run's mode badge inside the run list.
+    await expect(runsPanel.locator('select[name="target"]')).toHaveValue('demo:broken');
+    const latestRun = runsPanel.getByRole('listitem').first();
+    await expect(latestRun.getByText(/^failed$/i)).toBeVisible();
+    await expect(latestRun.getByText(/^broken$/i)).toBeVisible();
   });
 
   test('8. the same test passes against fixed mode', async ({ page }) => {
